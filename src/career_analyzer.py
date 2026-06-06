@@ -41,7 +41,7 @@ def score_career(candidate: Dict[str, Any]) -> float:
     Returns:
         Float between 0.0 and 1.0.
     """
-    career_history = safe_get_list(candidate, "career_history")
+    career_history = safe_get_list(candidate, "experience")
     profile = candidate.get("profile") or {}
 
     if not career_history:

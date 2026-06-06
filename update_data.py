@@ -4,12 +4,12 @@ from src.reasoning_generator import generate_all_reasoning
 
 def main():
     try:
-        with open('data/sample_candidates.json', 'r', encoding='utf-8') as f:
+        with open(r'C:\Users\Lenovo\Documents\New project\redrob_test_data\candidates.jsonl', 'r', encoding='utf-8') as f:
             cands = json.load(f)
             if isinstance(cands, dict):
                 cands = [cands]
     except json.JSONDecodeError:
-        with open('data/sample_candidates.json', 'r', encoding='utf-8') as f:
+        with open(r'C:\Users\Lenovo\Documents\New project\redrob_test_data\candidates.jsonl', 'r', encoding='utf-8') as f:
             cands = [json.loads(line) for line in f if line.strip()]
 
     ranked = rank_candidates(cands, top_n=100)
@@ -18,11 +18,13 @@ def main():
     res = []
     for e in ranked:
         cand = e["candidate"]
-        career = cand.get("career_history", [])
-        company = career[0].get("company", "Unknown") if career else "Unknown"
+        experiences = cand.get("experience") or []
+        current = next((e for e in experiences if e.get("is_current")), None)
+        current = current or experiences[0] if experiences else {}
+        company = current.get("company", "Unknown")
         
-        exp_months = sum(job.get("duration_months", 0) for job in career if isinstance(job, dict))
-        exp_years = f"{exp_months / 12:.1f}y"
+        exp_years_val = cand.get("total_experience_years", "N/A")
+        exp_years = f"{exp_years_val}y" if exp_years_val != "N/A" else "N/A"
         
         skills = cand.get("skills", [])
         if skills and isinstance(skills[0], dict):

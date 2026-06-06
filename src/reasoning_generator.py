@@ -225,252 +225,52 @@ def _location_match(candidate: dict) -> str:
 # Reasoning generators by tier
 # ---------------------------------------------------------------------------
 
-def _generate_top_tier_reasoning(
+def _get_company(candidate: dict) -> str:
+    experiences = candidate.get("experience") or []
+    current = next((e for e in experiences if e.get("is_current")), None)
+    current = current or experiences[0] if experiences else {}
+    return current.get("company", "Unknown")
+
+def _get_title(candidate: dict) -> str:
+    experiences = candidate.get("experience") or []
+    current = next((e for e in experiences if e.get("is_current")), None)
+    current = current or experiences[0] if experiences else {}
+    return current.get("title", "Professional")
+
+def _get_experience(candidate: dict) -> Any:
+    return candidate.get("total_experience_years", "N/A")
+
+def _generate_reasoning_string(
     rank: int,
     candidate: dict,
     composite_score: float,
     dimension_scores: dict,
 ) -> str:
-    """Generate reasoning for ranks 1-10: highlight strengths with specific evidence."""
-    profile = _get_profile(candidate)
-    signals = _get_signals(candidate)
+    title = _get_title(candidate)
+    company = _get_company(candidate)
+    experience = _get_experience(candidate)
+    
+    top_skills = _get_top_skills(candidate, max_skills=4)
+    if not top_skills:
+        top_skills = ["various skills"]
+        
+    profile = candidate.get("profile", {})
+    location = profile.get("location", "India")
+    
+    signals = candidate.get("redrob_signals", {})
+    notice = signals.get("notice_period_days", 30)
+    
+    reasoning = (
+        f"{title} with {experience} years at {company}; "
+        f"strongest JD overlap: {', '.join(top_skills)}. "
+        f"Location is {location} with {notice}-day notice."
+    )
+    return reasoning
 
-    title = profile.get("current_title", "Professional")
-    years = profile.get("years_of_experience")
-    company = profile.get("current_company", "")
+def _generate_top_tier_reasoning(rank, cand, comp, dim): return _generate_reasoning_string(rank, cand, comp, dim)
+def _generate_mid_tier_reasoning(rank, cand, comp, dim): return _generate_reasoning_string(rank, cand, comp, dim)
+def _generate_lower_tier_reasoning(rank, cand, comp, dim): return _generate_reasoning_string(rank, cand, comp, dim)
 
-    jd_skills = _get_jd_relevant_skills(candidate)
-    ai_skills = _get_ai_skills(candidate)
-    top_skills = _get_top_skills(candidate, max_skills=3)
-
-    response_rate = signals.get("recruiter_response_rate")
-    notice_days = signals.get("notice_period_days")
-    github_score = signals.get("github_activity_score", -1)
-
-    # Build strengths
-    parts = []
-
-    # Title + experience
-    exp_str = _fmt_years(years) if years else ""
-    company_note = ""
-    if company:
-        if _is_product_company(company):
-            company_note = f" at {company}"
-        else:
-            company_note = f" at {company}"
-    parts.append(f"{title} with {exp_str} exp{company_note}")
-
-    # Skills match
-    if jd_skills:
-        skill_str = ", ".join(jd_skills[:4])
-        parts.append(f"production experience with {skill_str}")
-    elif ai_skills:
-        skill_str = ", ".join(ai_skills[:3])
-        parts.append(f"strong {skill_str} skills")
-    elif top_skills:
-        skill_str = ", ".join(top_skills[:3])
-        parts.append(f"proficient in {skill_str}")
-
-    # Behavioral highlights
-    extras = []
-    if response_rate is not None and response_rate >= 0:
-        extras.append(f"{response_rate:.2f} recruiter response rate")
-    if notice_days is not None and notice_days >= 0 and notice_days <= 30:
-        extras.append(f"{notice_days}-day notice")
-    if github_score is not None and github_score > 5:
-        extras.append(f"active GitHub (score {github_score:.1f})")
-
-    # Product company count
-    prod_count = _count_product_companies(candidate)
-    if prod_count >= 2:
-        extras.append(f"{prod_count} product-company stints")
-
-    if extras:
-        parts.append("; ".join(extras))
-
-    # Location
-    loc = _location_match(candidate)
-    if "noida" in loc.lower() or "pune" in loc.lower():
-        parts.append(loc)
-
-    # Minor gaps (even top candidates — honesty)
-    gaps = []
-    if years and years > 9:
-        gaps.append("slightly overexperienced for the 5-9y band")
-    elif years and years < 5:
-        gaps.append("below the 5y floor")
-
-    avg_tenure = _avg_tenure_months(candidate)
-    if avg_tenure > 0 and avg_tenure < 18:
-        gaps.append("short average tenure")
-
-    result = "; ".join(parts)
-    if gaps:
-        gap_str = "; ".join(gaps)
-        result += f". Minor: {gap_str}"
-
-    return result + "."
-
-
-def _generate_mid_tier_reasoning(
-    rank: int,
-    candidate: dict,
-    composite_score: float,
-    dimension_scores: dict,
-) -> str:
-    """Generate reasoning for ranks 11-50: balanced strengths and concerns."""
-    profile = _get_profile(candidate)
-    signals = _get_signals(candidate)
-
-    title = profile.get("current_title", "Professional")
-    years = profile.get("years_of_experience")
-    company = profile.get("current_company", "")
-
-    jd_skills = _get_jd_relevant_skills(candidate)
-    ai_skills = _get_ai_skills(candidate)
-    top_skills = _get_top_skills(candidate, max_skills=3)
-    career_companies = _get_career_companies(candidate)
-
-    response_rate = signals.get("recruiter_response_rate")
-    notice_days = signals.get("notice_period_days")
-
-    parts = []
-
-    # Title + experience at company
-    exp_str = _fmt_years(years) if years else ""
-    career_str = ""
-    if career_companies:
-        career_str = f" across {', '.join(career_companies[:2])}"
-    parts.append(f"{title} with {exp_str}{career_str}")
-
-    # Skills — what matches and what doesn't
-    if jd_skills:
-        parts.append(f"relevant skills: {', '.join(jd_skills[:3])}")
-    elif ai_skills:
-        parts.append(f"AI skills: {', '.join(ai_skills[:3])}")
-    else:
-        parts.append(f"skills: {', '.join(top_skills[:3])}" if top_skills else "limited skill profile")
-
-    # Identify whether career is primarily non-ML
-    is_ml_title = any(kw in title.lower() for kw in [
-        "ml", "machine learning", "ai", "data scien", "nlp", "deep learning",
-        "research", "engineer",
-    ])
-
-    if not is_ml_title:
-        parts.append(f"primarily {title.lower()} career")
-
-    # Concerns
-    concerns = []
-    if response_rate is not None and response_rate >= 0 and response_rate < 0.4:
-        concerns.append(f"{response_rate:.2f} response rate is a concern")
-    if notice_days is not None and notice_days > 60:
-        concerns.append(f"{notice_days}-day notice period")
-    if years and (years < 5 or years > 9):
-        band = "below" if years < 5 else "above"
-        concerns.append(f"experience {band} the ideal 5-9y band")
-
-    # Check for consulting-heavy career
-    consulting_count = sum(1 for c in career_companies if not _is_product_company(c))
-    if consulting_count > 0 and consulting_count == len(career_companies):
-        concerns.append("entirely consulting-company background")
-    elif consulting_count > len(career_companies) / 2:
-        concerns.append("mostly consulting-company background")
-
-    avg_tenure = _avg_tenure_months(candidate)
-    if avg_tenure > 0 and avg_tenure < 18:
-        concerns.append(f"avg tenure only {avg_tenure:.0f}mo")
-
-    if concerns:
-        parts.append("; ".join(concerns))
-
-    return "; ".join(parts) + "."
-
-
-def _generate_lower_tier_reasoning(
-    rank: int,
-    candidate: dict,
-    composite_score: float,
-    dimension_scores: dict,
-) -> str:
-    """Generate reasoning for ranks 51-100: note why included despite gaps."""
-    profile = _get_profile(candidate)
-    signals = _get_signals(candidate)
-
-    title = profile.get("current_title", "Professional")
-    years = profile.get("years_of_experience")
-    company = profile.get("current_company", "")
-
-    ai_skills = _get_ai_skills(candidate)
-    jd_skills = _get_jd_relevant_skills(candidate)
-    top_skills = _get_top_skills(candidate, max_skills=3)
-    career_companies = _get_career_companies(candidate)
-
-    response_rate = signals.get("recruiter_response_rate")
-    notice_days = signals.get("notice_period_days")
-    github_score = signals.get("github_activity_score", -1)
-
-    parts = []
-
-    # What got them here
-    exp_str = _fmt_years(years) if years else ""
-    parts.append(f"{title} with {exp_str} at {company}" if company else f"{title} with {exp_str}")
-
-    # Any relevant skills
-    if jd_skills:
-        parts.append(f"some JD-aligned skills ({', '.join(jd_skills[:2])})")
-    elif ai_skills:
-        parts.append(f"limited AI overlap ({', '.join(ai_skills[:2])})")
-    else:
-        skill_names = [s["name"] for s in candidate.get("skills", [])[:3] if s.get("name")]
-        if skill_names:
-            parts.append(f"skills ({', '.join(skill_names)}) not well-aligned to JD")
-        else:
-            parts.append("minimal skill profile")
-
-    # Why ranked lower
-    gaps = []
-
-    is_ml_title = any(kw in title.lower() for kw in [
-        "ml", "machine learning", "ai", "data scien", "nlp", "deep learning",
-    ])
-    if not is_ml_title:
-        gaps.append(f"non-ML career path ({title})")
-
-    if years and years < 5:
-        gaps.append(f"only {exp_str} experience")
-    elif years and years > 9:
-        gaps.append(f"{exp_str} exceeds ideal range")
-
-    consulting_count = sum(1 for c in career_companies if not _is_product_company(c))
-    if consulting_count > 0 and consulting_count == len(career_companies) and len(career_companies) > 0:
-        gaps.append("all-consulting background")
-
-    if response_rate is not None and response_rate >= 0 and response_rate < 0.3:
-        gaps.append(f"low {response_rate:.2f} response rate")
-
-    if notice_days is not None and notice_days > 90:
-        gaps.append(f"long {notice_days}-day notice")
-
-    # Redeeming quality (why still in top 100)
-    redeeming = []
-    if response_rate is not None and response_rate > 0.6:
-        redeeming.append(f"strong {response_rate:.2f} recruiter response rate")
-    if github_score is not None and github_score > 5:
-        redeeming.append("active GitHub presence")
-    if ai_skills:
-        redeeming.append(f"some AI exposure ({', '.join(ai_skills[:2])})")
-
-    loc = _location_match(candidate)
-    if "noida" in loc.lower() or "pune" in loc.lower() or "india" in loc.lower():
-        redeeming.append(loc)
-
-    if gaps:
-        parts.append("gaps: " + ", ".join(gaps))
-    if redeeming:
-        parts.append("but " + ", ".join(redeeming))
-
-    return "; ".join(parts) + "."
 
 
 # ---------------------------------------------------------------------------
