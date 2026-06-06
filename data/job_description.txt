@@ -1,0 +1,27 @@
+Senior AI Engineer — Redrob (Noida / Pune)
+
+The role: We need a senior AI/ML engineer who can own the intelligence layer of Redrob's product — the ranking, retrieval, and matching systems that decide what recruiters see when they search for candidates.
+
+Must-have skills:
+- Production experience with embeddings-based retrieval (sentence-transformers, BGE, E5, or similar)
+- Production experience with vector databases (Pinecone, Weaviate, Qdrant, Milvus, FAISS, Elasticsearch)
+- Strong Python with production code quality
+- Evaluation frameworks for ranking (NDCG, MRR, MAP, A/B testing)
+
+Nice-to-have:
+- LLM fine-tuning (LoRA, QLoRA, PEFT)
+- Learning-to-rank models (XGBoost-based or neural)
+- HR-tech / recruiting tech / marketplace experience
+- Distributed systems / large-scale inference
+- Open-source contributions in AI/ML
+
+Disqualifiers:
+- Pure consulting career (TCS, Infosys, Wipro, Accenture, Cognizant, Capgemini only)
+- Keyword stuffers without real ML production experience
+- Pure research without production deployment
+- CV/speech/robotics without NLP/IR exposure
+- Title-chasers switching every 1.5 years
+
+Experience: 5-9 years (ideal: 6-8 total, 4-5 in applied ML/AI at product companies)
+Location: Noida/Pune preferred, India preferred
+Notice: Sub-30 days ideal, can buy out up to 30 days
