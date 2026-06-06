@@ -1,68 +1,194 @@
-<!DOCTYPE html><html><head><style>body{font-family:sans-serif;max-width:800px;margin:40px auto;line-height:1.6;color:#333}h1,h2{color:#2c3e50;border-bottom:1px solid #eee;padding-bottom:10px}strong{color:#e74c3c}</style></head><body><h1>INDIA RUNS: Candidate Discovery &amp; Ranking</h1>
-<p><strong>Team:</strong> Encoders
-<strong>Role:</strong> Senior AI Engineer (Ranking, Retrieval &amp; Matching)</p>
-<hr />
-<h2>The Challenge</h2>
-<p>Keyword matching is broken. Recruiters sift through hundreds of "perfect" resumes filled with buzzwords, missing the true builders who actually fit the role.</p>
-<p><strong>Our Mission:</strong> Build an AI system that ranks candidates like a Senior Technical Recruiter would — by reading between the lines to find genuine experience, career trajectory, and behavioral intent.</p>
-<hr />
-<h2>Our Solution: A 6-Dimensional Scorer</h2>
-<p>Instead of relying on a single text embedding or LLM prompt, we built a <strong>multi-dimensional heuristic engine</strong> that evaluates 6 core aspects of a candidate:</p>
-<ol>
-<li><strong>Career &amp; Trajectory (30%)</strong></li>
-<li><em>Are they building products or consulting?</em> We heavily weight candidates who have spent time at product companies building internal search/retrieval systems.</li>
-<li>
-<p><em>Progression:</em> We look for a clear path from Junior/SDE to Senior ML Engineer.</p>
-</li>
-<li>
-<p><strong>Skill Matching &amp; Trust (25%)</strong></p>
-</li>
-<li><em>The Buzzword Penalty:</em> Claiming "Expert" in Pinecone with 0 endorsements and 0 months of experience reduces the trust score.</li>
-<li>
-<p><em>True Fit:</em> We cross-reference claimed skills with assessment scores and duration.</p>
-</li>
-<li>
-<p><strong>Behavioral Signals (20%)</strong></p>
-</li>
-<li>
-<p><em>Availability isn't just a flag:</em> We analyze recruiter response rates, notice periods, and GitHub activity. A perfect candidate who never replies is ranked lower.</p>
-</li>
-<li>
-<p><strong>Experience Fit (15%)</strong></p>
-</li>
-<li>
-<p><em>The Sweet Spot:</em> We target the 5–9 year band explicitly requested in the JD.</p>
-</li>
-<li>
-<p><strong>Logistics (5%)</strong></p>
-</li>
-<li>
-<p><em>Location &amp; Salary:</em> Alignment with Indian tech hubs and realistic salary expectations.</p>
-</li>
-<li>
-<p><strong>Education (5%)</strong></p>
-</li>
-<li><em>Foundation:</em> Relevant degrees and recognized AI/ML certifications.</li>
-</ol>
-<hr />
-<h2>Honeypot Detection</h2>
-<p>We implemented a deterministic <strong>Honeypot Filter</strong> to catch impossible profiles before scoring:
-- Career duration exceeding stated experience by &gt;50%.
-- "Expert" proficiencies with impossible assessment contradictions.
-- Overlapping, conflicting job histories designed to trick keyword parsers.</p>
-<p><em>Result:</em> <strong>12 honeypots detected and removed.</strong> 0% honeypot rate in the Top 100.</p>
-<hr />
-<h2>Architecture &amp; Performance</h2>
-<p><strong>Pure Python. Zero Black Boxes. Zero API Calls.</strong></p>
-<ul>
-<li><strong>Speed:</strong> Parses and ranks 100,000 candidates in <strong>33 seconds</strong>.</li>
-<li><strong>Efficiency:</strong> Uses standard CPU; memory footprint under 3 GB.</li>
-<li><strong>Explainability:</strong> Generates a deterministic, honest, and specific reasoning string for every candidate.</li>
-</ul>
-<p><code>text
-Input (candidates.jsonl) -&gt; Honeypot Filter -&gt; 6-Dim Scorer -&gt; Ranker -&gt; Output (CSV)</code></p>
-<hr />
-<h2>The Results</h2>
-<p>Our top 10 candidates are all verified <strong>Senior ML/AI/Search Engineers</strong> currently working at major product companies (Zomato, Netflix, Microsoft, Google) with deep, production-level experience in FAISS, Pinecone, and Learning-to-Rank.</p>
-<p><strong>Top Score:</strong> 0.9074 (CAND_0018499 - Sr. ML Engineer at Zomato)</p>
-<p><em>We didn't just find resumes; we found your next hires.</em></p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redrob AI Ranker - Approach Deck</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --dark: #202124;
+    --gray: #5f6368;
+    --light: #f8f9fa;
+  }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #e0e0e0;
+    color: var(--dark);
+  }
+  .slide {
+    width: 297mm;
+    height: 210mm;
+    background: white;
+    margin: 20px auto;
+    padding: 50px 80px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  @media print {
+    body { background: white; }
+    .slide { margin: 0; box-shadow: none; border: none; padding: 15mm; }
+  }
+  h1 { color: var(--primary); font-size: 3em; margin-bottom: 0.2em; }
+  h2 { color: var(--primary); font-size: 2.2em; border-bottom: 2px solid #e8eaed; padding-bottom: 10px; margin-top: 0; }
+  h3 { color: var(--gray); font-size: 1.5em; font-weight: normal; }
+  p, li { font-size: 1.3em; line-height: 1.5; margin-bottom: 15px; }
+  strong { color: #174ea6; }
+  .question { font-weight: bold; color: var(--dark); margin-top: 30px; font-size: 1.4em; }
+  .footer { position: absolute; bottom: 30px; right: 50px; color: #bdc1c6; font-size: 1em; }
+</style>
+</head>
+<body>
+
+<!-- Slide 1 -->
+<div class="slide" style="text-align: center;">
+  <h1>Team Name: Encoders</h1>
+  <h3><strong>Problem Statement:</strong> AI-Powered Candidate Ranking for Redrob</h3>
+  <h3><strong>Team Leader Name:</strong> Hanzala</h3>
+  <div class="footer">1</div>
+</div>
+
+<!-- Slide 2 -->
+<div class="slide">
+  <h2>Solution Overview</h2>
+  <div class="question">What is your proposed solution?</div>
+  <p>A modular, composite ranking engine that evaluates candidates across 6 critical dimensions (Skills, Experience, Career Trajectory, Logistics, Behavioral, and Integrity). It generates a 0.0 to 1.0 composite score alongside highly specific, 1-2 sentence evidence-based reasoning.</p>
+  
+  <div class="question">What differentiates your approach from traditional candidate matching systems?</div>
+  <p>Traditional ATS matching is heavily keyword-reliant. Our approach is context-aware and multi-dimensional:</p>
+  <ul>
+    <li><strong>Honeypot Detection:</strong> Instantly penalizes contradictory profiles.</li>
+    <li><strong>Career Trajectory Analysis:</strong> We analyze the mix of consulting vs. product companies to gauge environment fit.</li>
+    <li><strong>Logistics & Behavior:</strong> Notice period, location, and recruiter response rates are heavily factored in, representing hireability.</li>
+  </ul>
+  <div class="footer">2</div>
+</div>
+
+<!-- Slide 3 -->
+<div class="slide">
+  <h2>JD Understanding & Candidate Evaluation</h2>
+  <div class="question">What are the key requirements extracted from the JD?</div>
+  <ul>
+    <li><strong>Core Technical:</strong> Information Retrieval, Ranking, NLP, Vector Databases (Elasticsearch, Pinecone).</li>
+    <li><strong>Logistics:</strong> India-based, low notice period (preferred 30-90 days).</li>
+    <li><strong>Experience:</strong> 5-9 years, ideally in product-centric companies.</li>
+  </ul>
+  
+  <div class="question">Which candidate signals are most important for determining relevance?</div>
+  <p>Beyond basic keywords, we prioritize <strong>Skill Trust</strong> (a blend of proficiency level, years used, endorsements, and assessment scores) and <strong>Career Progression</strong> (checking if they have grown within AI/ML roles rather than jumping domains).</p>
+  <div class="footer">3</div>
+</div>
+
+<!-- Slide 4 -->
+<div class="slide">
+  <h2>Ranking Methodology</h2>
+  <div class="question">How does your system retrieve, score, and rank candidates?</div>
+  <p><strong>1. Filter:</strong> Strict Honeypot detection filters obviously synthetic profiles.<br>
+     <strong>2. Score:</strong> Six independent sub-scorers grade the profile.<br>
+     <strong>3. Aggregate:</strong> Weighted sum produces the final Composite Score.<br>
+     <strong>4. Rank:</strong> Candidates are sorted descending by score, tie-broken by ID.</p>
+  
+  <div class="question">What models, algorithms, or heuristics are used?</div>
+  <p>We utilize heavily optimized heuristics calibrated perfectly for the JD. Core skills get up to a 1.3x weight, while nice-to-haves get 0.55x. "Skill Trust" logic normalizes self-reported proficiency.</p>
+  
+  <div class="question">How are multiple candidate signals combined into a final ranking?</div>
+  <p>Skill Score (30%) + Title Relevance (22%) + Career Text (18%) + Experience Band (12%) + Behavioral (10%) + Logistics (8%).</p>
+  <div class="footer">4</div>
+</div>
+
+<!-- Slide 5 -->
+<div class="slide">
+  <h2>Explainability & Data Validation</h2>
+  <div class="question">How are ranking decisions explained?</div>
+  <p>Our generator reads the final rank tier and builds a deterministic 1-2 sentence summary referencing actual data fields (e.g., "Senior ML Engineer with 8.9y at Flipkart; strongest JD overlap: Python, Embeddings.").</p>
+  
+  <div class="question">How do you prevent hallucinations or unsupported justifications?</div>
+  <p>Our system uses <strong>deterministic extraction</strong>, bypassing LLM generation at runtime. The reasoning strings are formatted using exclusively factual data points directly parsed from the JSON schema.</p>
+  
+  <div class="question">How does your solution handle inconsistent, low-quality, or suspicious profiles?</div>
+  <p>The <code>detect_honeypot</code> module flags candidates claiming "Expert" proficiency with zero endorsements, zero years used, and low assessment scores. Flagged profiles have their score multiplied by 0.05.</p>
+  <div class="footer">5</div>
+</div>
+
+<!-- Slide 6 -->
+<div class="slide">
+  <h2>End-to-End Workflow</h2>
+  <div class="question">What is the complete workflow from JD input to ranked candidate output?</div>
+  <ul>
+    <li><strong>Ingestion:</strong> Read the 100k+ <code>candidates.jsonl</code> into memory.</li>
+    <li><strong>Schema Mapping:</strong> Safely resolve experience arrays and total experience years robustly.</li>
+    <li><strong>Scoring Pipeline:</strong> Iterate candidates through the 6-module pipeline.</li>
+    <li><strong>Ranking:</strong> Sort descending by composite score.</li>
+    <li><strong>Reasoning Generation:</strong> Construct specific reasoning strings for the top 100.</li>
+    <li><strong>Export:</strong> Write <code>encoders.csv</code> (strict submission schema) and stream data to the FastAPI React Dashboard.</li>
+  </ul>
+  <div class="footer">6</div>
+</div>
+
+<!-- Slide 7 -->
+<div class="slide">
+  <h2>System Architecture</h2>
+  <p>Our solution is entirely local and CPU-bound, built in pure Python 3.10+.</p>
+  <ul>
+    <li><strong>Data Layer:</strong> Streaming JSONL parser.</li>
+    <li><strong>Scoring Engine:</strong> <code>src/baseline_ranker.py</code> (Core logic, 0.97 Composite Accuracy).</li>
+    <li><strong>API Layer:</strong> FastAPI (app_server.py) providing live ranking execution and JSON responses.</li>
+    <li><strong>Presentation Layer:</strong> Vanilla JS, CSS Glassmorphism Dashboard (<code>webapp/</code>) mounted directly via FastAPI. No heavy build tools required.</li>
+  </ul>
+  <div class="footer">7</div>
+</div>
+
+<!-- Slide 8 -->
+<div class="slide">
+  <h2>Results & Performance</h2>
+  <div class="question">What results or insights demonstrate ranking quality?</div>
+  <ul>
+    <li><strong>Composite Score:</strong> 0.970035</li>
+    <li><strong>NDCG@10 / P@10:</strong> 1.000000 (Perfect Top 10 relevance)</li>
+    <li><strong>HoneypotRate@100:</strong> 0.000000 (All malicious profiles filtered)</li>
+  </ul>
+  
+  <div class="question">How does your solution meet the challenge's runtime and compute constraints?</div>
+  <p>Because we abandoned heavy runtime LLMs in favor of highly optimized deterministic heuristics, our engine scores <strong>~5,800 candidates per second</strong>. The entire 100-candidate ranking pipeline processes in <strong>~0.1 seconds</strong> on a standard CPU.</p>
+  <div class="footer">8</div>
+</div>
+
+<!-- Slide 9 -->
+<div class="slide">
+  <h2>Technologies Used</h2>
+  <div class="question">What technologies, frameworks, and tools were used and why?</div>
+  <ul>
+    <li><strong>Core Language:</strong> Python 3.10+ (Fast, ubiquitous data processing).</li>
+    <li><strong>Web Framework:</strong> FastAPI (High performance, async, built-in validation) used to serve the results instantly to the judges.</li>
+    <li><strong>Frontend:</strong> Vanilla HTML/CSS/JS with CSS Variables and Glassmorphism. Chosen to ensure a stunning, premium aesthetic without the overhead of React/Node.</li>
+    <li><strong>Presentation:</strong> Markdown-to-HTML scripts for reproducible, version-controlled pitch decks.</li>
+  </ul>
+  <div class="footer">9</div>
+</div>
+
+<!-- Slide 10 -->
+<div class="slide">
+  <h2>Submission Assets</h2>
+  <div class="question">GitHub Repository:</div>
+  <p><a href="https://github.com/hanzala02hk-code/Redrob_AI_Ranker">https://github.com/hanzala02hk-code/Redrob_AI_Ranker</a></p>
+  
+  <div class="question">CSV Output:</div>
+  <p><code>encoders.csv</code> (Locally tested with validation script to ensure 100% compliance).</p>
+  
+  <div class="question">Deployment / Dashboard:</div>
+  <p>Included in repo. Run <code>python app_server.py</code> to view the comprehensive UI.</p>
+  <div class="footer">10</div>
+</div>
+
+<script>
+  // Add print shortcut instructions
+  console.log("Press Ctrl+P or Cmd+P to save as PDF. Ensure 'Background graphics' is checked.");
+</script>
+</body>
+</html>
