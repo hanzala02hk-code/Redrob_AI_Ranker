@@ -129,6 +129,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="score-bar-fill" style="width: 0%;" data-width="${percent}%"></div>
                     </div>
                 </td>
+                <td class="col-company">${c.company || '---'}</td>
+                <td class="col-exp">${c.experience || '---'}</td>
+                <td class="col-skills"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:150px;" title="${c.skills || ''}">${c.skills || '---'}</div></td>
                 <td class="col-reason"><div class="reason-text">${reason}</div></td>
             `;
             tableBody.appendChild(tr);

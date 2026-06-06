@@ -64,10 +64,39 @@ async def api_rank(file: UploadFile = File(...)):
     # Format response for the frontend
     formatted_results = []
     for entry in ranked:
+        cand = entry["candidate"]
+        
+        # Extract Company
+        career = cand.get("career_history", [])
+        company = "Unknown"
+        if isinstance(career, list) and len(career) > 0 and isinstance(career[0], dict):
+            company = career[0].get("company", "Unknown")
+            
+        # Extract Experience
+        exp_months = sum(
+            int(job.get("duration_months") or 0)
+            for job in career if isinstance(job, dict)
+        ) if isinstance(career, list) else 0
+        exp_years = f"{exp_months / 12:.1f}y" if exp_months > 0 else "N/A"
+        
+        # Extract Skills
+        skills = cand.get("skills", [])
+        if isinstance(skills, list) and len(skills) > 0:
+            if isinstance(skills[0], dict):
+                top_skills = [str(s.get("name", "")) for s in skills[:3]]
+            else:
+                top_skills = [str(s) for s in skills[:3]]
+            skills_str = ", ".join(top_skills)
+        else:
+            skills_str = "None listed"
+
         formatted_results.append({
             "candidate_id": entry["candidate_id"],
             "rank": str(entry["rank"]),
             "score": f"{entry['composite_score']:.6f}",
+            "company": company,
+            "experience": exp_years,
+            "skills": skills_str,
             "reasoning": entry["reasoning"]
         })
         
