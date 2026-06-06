@@ -1,0 +1,79 @@
+# Redrob Hackathon — Submission Metadata
+# Team: encoders
+
+# ============================================================================
+# Team identity
+# ============================================================================
+team_name: "encoders"
+
+primary_contact:
+  name: "TODO: Fill your name"
+  email: "TODO: Fill your email"
+  phone: "+91-XXXXXXXXXX"
+
+team_members:
+  - name: "TODO: Fill your name"
+    email: "TODO: Fill your email"
+    role: "ML Engineer"
+
+# ============================================================================
+# Code and reproducibility
+# ============================================================================
+github_repo: "https://github.com/TODO/redrob-ranker"
+
+sandbox_link: "https://huggingface.co/spaces/TODO/redrob-ranker"
+
+reproduce_command: "python rank.py --candidates ./candidates.jsonl --out ./submission.csv"
+
+# ============================================================================
+# Compute environment
+# ============================================================================
+compute:
+  platform: "Local Windows machine"
+  cpu_cores: 8
+  ram_gb: 16
+  python_version: "3.11"
+  os: "Windows 11"
+  uses_gpu_for_inference: false
+  has_network_during_ranking: false
+  pre_computation_required: false
+  pre_computation_time_minutes: 0
+
+# ============================================================================
+# AI tools declaration
+# ============================================================================
+ai_tools_used:
+  - "Claude"
+  - "Antigravity"
+
+ai_usage_summary: |
+  Used Claude (via Antigravity) for architecture discussion, code scaffolding,
+  and code review of the scoring pipeline. All scoring logic, weights, and
+  heuristics were designed and validated by the team. No candidate data was
+  fed to any LLM during ranking — the pipeline is fully deterministic and
+  rule-based.
+
+# ============================================================================
+# Approach summary
+# ============================================================================
+methodology_summary: |
+  Rule-based candidate ranker with seven scoring dimensions: career trajectory
+  (0.30), skills match (0.25), behavioral signals (0.20), experience fit (0.15),
+  education relevance (0.05), and logistics compatibility (0.05). Each scorer
+  produces a 0-1 float grounded in the JD requirements for a Senior AI Engineer.
+  A honeypot detector filters synthetic/trap candidates by checking for
+  impossible skill-endorsement patterns and profile inconsistencies. The
+  composite ranker applies weighted aggregation, sorts by score descending with
+  candidate_id tie-breaking, and selects the top 100. Reasoning is generated
+  per-candidate referencing actual profile data with tone varying by rank tier.
+  Runtime is under 2 minutes for 100K candidates on CPU.
+
+# ============================================================================
+# Declarations
+# ============================================================================
+declarations:
+  read_submission_spec: true
+  code_is_original_work: true
+  no_collusion: true
+  honeypot_check_done: true
+  reproduction_tested: true
