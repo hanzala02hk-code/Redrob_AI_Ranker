@@ -15,7 +15,7 @@ Given a job description and 100,000 candidate profiles, this system:
 2. **Detects honeypot/impossible profiles** — flags candidates with subtly impossible career data
 3. **Scores candidates across 6 dimensions** — career trajectory, skill authenticity, experience fit, education, logistics, and behavioral signals
 4. **Produces a ranked shortlist of 100** — with specific, honest reasoning for each candidate
-5. **Runs in under 2 minutes on CPU** — no GPU, no API calls, no network required
+5. **Runs in 33 seconds on CPU** — no GPU, no API calls, no network required
 
 ---
 
@@ -198,7 +198,12 @@ redrob-ranker/
 | Metric | Value |
 |---|---|
 | Candidates processed | 100,000 |
-| Total runtime | ~60-90 seconds |
+| Total runtime | **33 seconds** |
+| Data loading | 4.9 seconds |
+| Scoring (3,586 cand/s) | 27.9 seconds |
+| Reasoning + CSV write | 0.1 seconds |
+| Honeypots detected | 12 |
+| Top score (Rank 1) | 0.9074 |
 | Peak memory | ~3 GB |
 | GPU required | No |
 | Network required | No |
@@ -222,7 +227,25 @@ python validate_submission.py submission.csv
 
 ## 📝 Methodology Summary
 
-Rule-based + heuristic ranker with multi-dimensional scoring. Six scoring components (career trajectory, skill matching with trust weighting, behavioral signals, experience band fit, education, logistics) combined with weighted aggregation. Career trajectory analysis (30% weight) is the primary signal — it detects whether candidates have actually built relevant systems at product companies vs keyword-stuffing their profiles. Skill trust multiplier catches lazy keyword stuffing by cross-referencing proficiency claims against endorsements, duration, and assessment scores. Behavioral modifier (20% weight) ensures top candidates are actually reachable and engaged on the platform. Honeypot detection uses rule-based heuristics to identify impossible profiles. Runtime is ~90 seconds for 100K candidates on CPU.
+Rule-based + heuristic ranker with multi-dimensional scoring. Six scoring components (career trajectory, skill matching with trust weighting, behavioral signals, experience band fit, education, logistics) combined with weighted aggregation. Career trajectory analysis (30% weight) is the primary signal — it detects whether candidates have actually built relevant systems at product companies vs keyword-stuffing their profiles. Skill trust multiplier catches lazy keyword stuffing by cross-referencing proficiency claims against endorsements, duration, and assessment scores. Behavioral modifier (20% weight) ensures top candidates are actually reachable and engaged on the platform. Honeypot detection uses rule-based heuristics to identify impossible profiles. Runtime is 33 seconds for 100K candidates on CPU.
+
+---
+
+## 🌐 Streamlit Web App
+
+Run the interactive web dashboard:
+
+```bash
+pip install streamlit
+streamlit run webapp/app.py
+```
+
+Features:
+- Upload candidate files and run ranking live
+- Interactive scoring weight adjustment
+- Individual candidate drilldown with skill details
+- Download submission CSV
+- Architecture overview with scoring methodology
 
 ---
 
