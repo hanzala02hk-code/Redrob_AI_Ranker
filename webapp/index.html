@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encoders — Intelligent Candidate Ranking</title>
+    <meta name="description" content="AI-powered candidate ranking system that goes beyond keyword matching. Built by Team Encoders for INDIA RUNS × Redrob Hackathon.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- ═══════════════ NAVBAR ═══════════════ -->
+    <nav id="navbar">
+        <div class="nav-inner">
+            <a href="#" class="nav-brand">
+                <span class="brand-icon">◆</span>
+                <span class="brand-text">encoders</span>
+            </a>
+            <div class="nav-links">
+                <a href="#hero">Home</a>
+                <a href="#stats">Results</a>
+                <a href="#rankings">Rankings</a>
+                <a href="#methodology">Approach</a>
+                <a href="#architecture">Architecture</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section id="hero">
+        <div class="hero-bg-grid"></div>
+        <div class="hero-glow hero-glow-1"></div>
+        <div class="hero-glow hero-glow-2"></div>
+        <div class="hero-content">
+            <div class="hero-badge">INDIA RUNS × Redrob Hackathon 2026</div>
+            <h1 class="hero-title">
+                <span class="title-line">Intelligent</span>
+                <span class="title-line gradient-text">Candidate Discovery</span>
+                <span class="title-line">&amp; Ranking</span>
+            </h1>
+            <p class="hero-subtitle">
+                Not keyword matching. Not resume parsing.<br>
+                <strong>Understanding who genuinely fits the role.</strong>
+            </p>
+            <div class="hero-cta-row">
+                <a href="#rankings" class="btn btn-primary">View Rankings</a>
+                <a href="#methodology" class="btn btn-outline">Our Approach</a>
+            </div>
+            <div class="hero-stats-strip">
+                <div class="strip-stat">
+                    <span class="strip-num" data-target="100000">0</span>
+                    <span class="strip-label">Candidates Scored</span>
+                </div>
+                <div class="strip-divider"></div>
+                <div class="strip-stat">
+                    <span class="strip-num" data-target="33" data-suffix="s">0</span>
+                    <span class="strip-label">Total Runtime</span>
+                </div>
+                <div class="strip-divider"></div>
+                <div class="strip-stat">
+                    <span class="strip-num" data-target="12">0</span>
+                    <span class="strip-label">Honeypots Caught</span>
+                </div>
+                <div class="strip-divider"></div>
+                <div class="strip-stat">
+                    <span class="strip-num" data-target="0" data-suffix="%">0</span>
+                    <span class="strip-label">Honeypots in Top 100</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ LIVE STATS ═══════════════ -->
+    <section id="stats">
+        <div class="section-inner">
+            <div class="section-header">
+                <span class="section-tag">Performance</span>
+                <h2>Pipeline Results</h2>
+                <p class="section-desc">100K candidates. 6 dimensions. 33 seconds. Zero compromises.</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card" data-delay="0">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-value" data-target="3586">0</div>
+                    <div class="stat-unit">candidates / second</div>
+                    <div class="stat-label">Scoring Throughput</div>
+                </div>
+                <div class="stat-card" data-delay="100">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-value score-val">0.9074</div>
+                    <div class="stat-unit">composite score</div>
+                    <div class="stat-label">Top Candidate Score</div>
+                </div>
+                <div class="stat-card" data-delay="200">
+                    <div class="stat-icon">🧠</div>
+                    <div class="stat-value" data-target="6">0</div>
+                    <div class="stat-unit">scoring dimensions</div>
+                    <div class="stat-label">Analysis Depth</div>
+                </div>
+                <div class="stat-card" data-delay="300">
+                    <div class="stat-icon">🛡️</div>
+                    <div class="stat-value" data-target="12">0</div>
+                    <div class="stat-unit">impossible profiles</div>
+                    <div class="stat-label">Honeypots Filtered</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ RANKINGS TABLE ═══════════════ -->
+    <section id="rankings">
+        <div class="section-inner">
+            <div class="section-header">
+                <span class="section-tag">Output</span>
+                <h2>Top Ranked Candidates</h2>
+                <p class="section-desc">Senior AI Engineer — Ranking, Retrieval &amp; Matching @ Redrob</p>
+            </div>
+            <div class="table-controls">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" id="searchInput" placeholder="Search by ID, title, company, or skill...">
+                </div>
+                <div class="table-tabs">
+                    <button class="tab active" data-range="10">Top 10</button>
+                    <button class="tab" data-range="25">Top 25</button>
+                    <button class="tab" data-range="50">Top 50</button>
+                    <button class="tab" data-range="100">All 100</button>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table id="rankTable">
+                    <thead>
+                        <tr>
+                            <th class="col-rank">Rank</th>
+                            <th class="col-id">Candidate</th>
+                            <th class="col-score">Score</th>
+                            <th class="col-bar">Distribution</th>
+                            <th class="col-reason">AI Reasoning</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ CANDIDATE DETAIL MODAL ═══════════════ -->
+    <div id="candidateModal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-card">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <div class="modal-header">
+                <div class="modal-rank-badge" id="modalRank">#1</div>
+                <div>
+                    <h3 id="modalTitle">Senior ML Engineer</h3>
+                    <p class="modal-company" id="modalCompany">@ Zomato</p>
+                </div>
+                <div class="modal-score-ring">
+                    <svg viewBox="0 0 100 100">
+                        <circle class="ring-bg" cx="50" cy="50" r="42"/>
+                        <circle class="ring-fill" id="modalRing" cx="50" cy="50" r="42"/>
+                    </svg>
+                    <span class="ring-value" id="modalScoreVal">0.91</span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-reasoning" id="modalReasoning"></div>
+                <div class="modal-tags" id="modalTags"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ METHODOLOGY ═══════════════ -->
+    <section id="methodology">
+        <div class="section-inner">
+            <div class="section-header">
+                <span class="section-tag">Approach</span>
+                <h2>How We Rank Candidates</h2>
+                <p class="section-desc">Six dimensions. Every one matters.</p>
+            </div>
+            <div class="method-grid">
+                <div class="method-card">
+                    <div class="method-weight">30%</div>
+                    <div class="method-icon">🎯</div>
+                    <h3>Career &amp; Trajectory</h3>
+                    <p>Title alignment with AI/ML roles. Product vs consulting career. Progression from junior to senior. Evidence of building real ranking &amp; retrieval systems.</p>
+                    <div class="method-bar"><div class="method-fill" style="width:30%"></div></div>
+                </div>
+                <div class="method-card">
+                    <div class="method-weight">25%</div>
+                    <div class="method-icon">🔧</div>
+                    <h3>Skill Matching</h3>
+                    <p>Category-based coverage across 8 skill groups. Trust weighting via endorsements × duration × assessment. Keyword-stuffing penalty for fake experts.</p>
+                    <div class="method-bar"><div class="method-fill" style="width:25%"></div></div>
+                </div>
+                <div class="method-card">
+                    <div class="method-weight">20%</div>
+                    <div class="method-icon">📊</div>
+                    <h3>Behavioral Signals</h3>
+                    <p>23 Redrob platform signals. Recruiter response rate. GitHub activity. Interview completion rate. Profile completeness and verification status.</p>
+                    <div class="method-bar"><div class="method-fill" style="width:20%"></div></div>
+                </div>
+                <div class="method-card">
+                    <div class="method-weight">15%</div>
+                    <div class="method-icon">⏳</div>
+                    <h3>Experience Fit</h3>
+                    <p>Ideal band: 5–9 years (peak 6–8). Production ML/AI years estimation from descriptions. Recent technical work in last 18 months.</p>
+                    <div class="method-bar"><div class="method-fill" style="width:15%"></div></div>
+                </div>
+                <div class="method-card">
+                    <div class="method-weight">5%</div>
+                    <div class="method-icon">🎓</div>
+                    <h3>Education</h3>
+                    <p>Relevant field of study. Institution tier with normalization. Degree level. ML/AI certifications against a curated known list.</p>
+                    <div class="method-bar"><div class="method-fill" style="width:5%"></div></div>
+                </div>
+                <div class="method-card">
+                    <div class="method-weight">5%</div>
+                    <div class="method-icon">📍</div>
+                    <h3>Logistics</h3>
+                    <p>India location preference (Noida, Pune tier). Notice period bands. Work mode alignment. Salary plausibility check. Relocation willingness.</p>
+                    <div class="method-bar"><div class="method-fill" style="width:5%"></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ ARCHITECTURE ═══════════════ -->
+    <section id="architecture">
+        <div class="section-inner">
+            <div class="section-header">
+                <span class="section-tag">System Design</span>
+                <h2>Pipeline Architecture</h2>
+                <p class="section-desc">Pure Python. CPU-only. No LLM APIs. No GPU. Just smart heuristics.</p>
+            </div>
+            <div class="arch-flow">
+                <div class="arch-node arch-input">
+                    <div class="arch-label">Input</div>
+                    <div class="arch-title">candidates.jsonl</div>
+                    <div class="arch-meta">100K profiles · 487 MB</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node arch-stage">
+                    <div class="arch-label">Stage 0</div>
+                    <div class="arch-title">Honeypot Filter</div>
+                    <div class="arch-meta">6 rules · 12 flagged</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node arch-stage">
+                    <div class="arch-label">Stage 1</div>
+                    <div class="arch-title">6-Dim Scorer</div>
+                    <div class="arch-meta">3,586 cand/s</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node arch-stage">
+                    <div class="arch-label">Stage 2</div>
+                    <div class="arch-title">Rank + Reason</div>
+                    <div class="arch-meta">Top 100 selected</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node arch-output">
+                    <div class="arch-label">Output</div>
+                    <div class="arch-title">submission.csv</div>
+                    <div class="arch-meta">Validated ✓</div>
+                </div>
+            </div>
+
+            <div class="design-decisions">
+                <h3>Why This Architecture?</h3>
+                <div class="decision-grid">
+                    <div class="decision">
+                        <div class="decision-q">Why multi-dimensional, not a single embedding?</div>
+                        <div class="decision-a">The JD says "not keyword matching." A single vector similarity misses career trajectory, behavioral signals, and honeypot patterns.</div>
+                    </div>
+                    <div class="decision">
+                        <div class="decision-q">Why rule-based, not a fine-tuned model?</div>
+                        <div class="decision-a">CPU-only, 5-minute budget, no network. Rules are interpretable, debuggable, and defensible in interviews.</div>
+                    </div>
+                    <div class="decision">
+                        <div class="decision-q">Why skill trust weighting?</div>
+                        <div class="decision-a">Catches keyword stuffing — "expert" with 0 endorsements, 0 months usage = low trust. Real experts have evidence.</div>
+                    </div>
+                    <div class="decision">
+                        <div class="decision-q">Why behavioral modifier at 20%?</div>
+                        <div class="decision-a">A perfect-on-paper candidate who's unreachable (2% response rate, 150-day notice) isn't actually available.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer id="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="brand-icon">◆</span>
+                <span class="brand-text">encoders</span>
+            </div>
+            <p class="footer-tagline">Built for INDIA RUNS × Redrob AI Hackathon 2026</p>
+            <div class="footer-links">
+                <a href="https://github.com">GitHub</a>
+                <span>·</span>
+                <span>Team Encoders</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="index.js"></script>
+</body>
+</html>
