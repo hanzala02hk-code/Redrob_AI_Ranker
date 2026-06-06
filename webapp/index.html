@@ -44,23 +44,27 @@
                 Not keyword matching. Not resume parsing.<br>
                 <strong>Understanding who genuinely fits the role.</strong>
             </p>
-            <div class="hero-cta-row">
-                <a href="#rankings" class="btn btn-primary">View Rankings</a>
-                <a href="#methodology" class="btn btn-outline">Our Approach</a>
+            <div class="hero-upload-area" id="uploadArea">
+                <input type="file" id="fileUpload" accept=".json,.jsonl" hidden>
+                <button class="btn btn-primary" onclick="document.getElementById('fileUpload').click()">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Upload Candidates (.jsonl)
+                </button>
+                <div class="upload-status" id="uploadStatus">Ready to rank. Try uploading sample_candidates.json</div>
             </div>
             <div class="hero-stats-strip">
                 <div class="strip-stat">
-                    <span class="strip-num" data-target="100000">0</span>
+                    <span class="strip-num" id="statCandidates" data-target="100000">0</span>
                     <span class="strip-label">Candidates Scored</span>
                 </div>
                 <div class="strip-divider"></div>
                 <div class="strip-stat">
-                    <span class="strip-num" data-target="33" data-suffix="s">0</span>
+                    <span class="strip-num" id="statRuntime" data-target="33" data-suffix="s">0</span>
                     <span class="strip-label">Total Runtime</span>
                 </div>
                 <div class="strip-divider"></div>
                 <div class="strip-stat">
-                    <span class="strip-num" data-target="12">0</span>
+                    <span class="strip-num" id="statHoneypots" data-target="12">0</span>
                     <span class="strip-label">Honeypots Caught</span>
                 </div>
                 <div class="strip-divider"></div>

@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentLimit = 10;
     
     // Extracted from Python script global variable candidatesData
-    const data = typeof candidatesData !== 'undefined' ? candidatesData : [];
+    let data = typeof candidatesData !== 'undefined' ? candidatesData : [];
 
     const renderTable = (limit, filter = '') => {
         tableBody.innerHTML = '';
@@ -228,4 +228,60 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.style.overflow = '';
         }
     });
+
+    // ── File Upload Handling ──
+    const fileUpload = document.getElementById('fileUpload');
+    const uploadStatus = document.getElementById('uploadStatus');
+
+    if (fileUpload) {
+        fileUpload.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            uploadStatus.className = 'upload-status loading';
+            uploadStatus.innerText = `Uploading and ranking ${file.name}... this takes ~30s for 100K candidates.`;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/api/rank', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server returned ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                // Update data globally
+                data = result.results;
+                
+                // Update stats
+                const m = result.metrics;
+                document.getElementById('statCandidates').innerText = m.candidates_scored.toLocaleString();
+                document.getElementById('statRuntime').innerText = m.runtime_sec + 's';
+                document.getElementById('statHoneypots').innerText = m.honeypots_caught;
+                
+                // Re-render
+                renderTable(currentLimit, searchInput.value);
+                
+                uploadStatus.className = 'upload-status success';
+                uploadStatus.innerText = `✅ Success! Scored ${m.candidates_scored} candidates in ${m.runtime_sec}s.`;
+                
+                // Scroll to results
+                document.getElementById('rankings').scrollIntoView({ behavior: 'smooth' });
+
+            } catch (err) {
+                console.error(err);
+                uploadStatus.className = 'upload-status error';
+                uploadStatus.innerText = `❌ Error: ${err.message}`;
+            }
+            
+            // Reset input
+            fileUpload.value = '';
+        });
+    }
 });
