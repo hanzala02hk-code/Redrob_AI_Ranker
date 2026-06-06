@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Data (too large for git)
+candidates.jsonl
+candidates.jsonl.gz
+*.jsonl.gz
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Output (regeneratable)
+output/*.csv
+!output/.gitkeep
+
+# Environment
+.env
+*.log
