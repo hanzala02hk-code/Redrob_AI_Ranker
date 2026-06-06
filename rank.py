@@ -156,7 +156,7 @@ def write_submission_csv(ranked: list[dict], out_path: str) -> None:
             writer.writerow([
                 entry["candidate_id"],
                 entry["rank"],
-                f"{entry['composite_score']:.4f}",
+                f"{entry['composite_score']:.6f}",
                 entry["reasoning"],
             ])
 

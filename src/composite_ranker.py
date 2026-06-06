@@ -44,7 +44,7 @@ def compute_composite_score(dimension_scores: dict[str, float]) -> float:
         # Clamp to [0, 1] for safety
         score = max(0.0, min(1.0, score))
         total += score * weight
-    return round(total, 6)
+    return round(total, 10)
 
 
 def score_single_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
